@@ -2,18 +2,39 @@ package dao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
 import beans.Utilisateur;
 
-public class UtilisateurDao 
+public class UtilisateurDao
 {
 
-    private static final ArrayList<Utilisateur> utilisateurs = new ArrayList<>();
-
-    public static ArrayList<Utilisateur> lister() 
+    public static ArrayList<Utilisateur> lister()
     {
+        ArrayList<Utilisateur> utilisateurs = new ArrayList<>();
+        String sql = "SELECT id, prenom, nom, login, password FROM utilisateur";
+
+        try (Connection conn = ConnexionDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                utilisateurs.add(new Utilisateur(
+                    rs.getInt("id"),
+                    rs.getString("prenom"),
+                    rs.getString("nom"),
+                    rs.getString("login"),
+                    rs.getString("password")
+                ));
+            }
+
+        } catch (SQLException e) {
+            System.out.println("❌ Erreur lors de la récupération des utilisateurs !");
+            e.printStackTrace();
+        }
+
         return utilisateurs;
     }
 
@@ -45,20 +66,43 @@ public class UtilisateurDao
     }
 
 
-    public static void supprimer(int id) 
+    public static boolean supprimer(int id)
     {
-        utilisateurs.removeIf(u -> u.getId() == id);
+        String sql = "DELETE FROM utilisateur WHERE id = ?";
+
+        try (Connection conn = ConnexionDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            ps.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("❌ Erreur lors de la suppression !");
+            e.printStackTrace();
+            return false;
+        }
     }
 
-    public static void modifier(Utilisateur updatedUser) 
+    public static boolean modifier(Utilisateur updatedUser)
     {
-        for (int i = 0; i < utilisateurs.size(); i++) 
-        {
-            if (utilisateurs.get(i).getId() == updatedUser.getId()) 
-            {
-                utilisateurs.set(i, updatedUser);
-                break;
-            }
+        String sql = "UPDATE utilisateur SET prenom=?, nom=?, login=?, password=? WHERE id=?";
+
+        try (Connection conn = ConnexionDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, updatedUser.getPrenom());
+            ps.setString(2, updatedUser.getNom());
+            ps.setString(3, updatedUser.getLogin());
+            ps.setString(4, updatedUser.getPassword());
+            ps.setInt(5, updatedUser.getId());
+            ps.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("❌ Erreur lors de la modification !");
+            e.printStackTrace();
+            return false;
         }
     }
 
