@@ -38,6 +38,34 @@ public class UtilisateurDao
         return utilisateurs;
     }
 
+    public static Utilisateur getById(int id)
+    {
+        String sql = "SELECT id, prenom, nom, login, password FROM utilisateur WHERE id = ?";
+
+        try (Connection conn = ConnexionDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new Utilisateur(
+                        rs.getInt("id"),
+                        rs.getString("prenom"),
+                        rs.getString("nom"),
+                        rs.getString("login"),
+                        rs.getString("password")
+                    );
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("❌ Erreur lors de la récupération de l'utilisateur !");
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
     public static boolean ajouter(Utilisateur u) {
 
         String sql = "INSERT INTO utilisateur (id, prenom, nom, login, password) VALUES (?, ?, ?, ?, ?)";
