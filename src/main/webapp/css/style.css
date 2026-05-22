@@ -109,3 +109,13 @@ input[type="submit"]:hover {
     text-decoration: underline;
 }
 
+.erreur {
+    color: #c0392b;
+    background-color: #fdecea;
+    border: 1px solid #e74c3c;
+    padding: 10px;
+    border-radius: 4px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+

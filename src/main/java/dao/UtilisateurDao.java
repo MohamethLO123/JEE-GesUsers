@@ -11,6 +11,35 @@ import beans.Utilisateur;
 public class UtilisateurDao
 {
 
+    public static Utilisateur authentifier(String login, String password)
+    {
+        String sql = "SELECT id, prenom, nom, login, password FROM utilisateur WHERE login = ? AND password = ?";
+
+        try (Connection conn = ConnexionDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, login);
+            ps.setString(2, password);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new Utilisateur(
+                        rs.getInt("id"),
+                        rs.getString("prenom"),
+                        rs.getString("nom"),
+                        rs.getString("login"),
+                        rs.getString("password")
+                    );
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("❌ Erreur lors de l'authentification !");
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
     public static ArrayList<Utilisateur> lister()
     {
         ArrayList<Utilisateur> utilisateurs = new ArrayList<>();
